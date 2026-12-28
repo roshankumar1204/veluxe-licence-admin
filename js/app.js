@@ -471,7 +471,8 @@ async function connect(repoText, token, remember) {
     if (remember) localStorage.setItem(TOKEN_KEY, token);
     else localStorage.removeItem(TOKEN_KEY);
     chip($("chip-sync"), "GitHub: saved", "ok");
-    say($("s-msg"), `Connected. ${out.list.licences.length} licences in the list.`, "ok");
+    const n = out.list.licences.length;
+    say($("s-msg"), `Connected. ${n} ${n === 1 ? "licence" : "licences"} in the list.`, "ok");
     renderList();
     if (!state.busy) resetForm(true);
   } catch (e) {

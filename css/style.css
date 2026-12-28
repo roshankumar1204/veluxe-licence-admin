@@ -85,6 +85,7 @@ textarea { width: 100%; font-family: Consolas, "Cascadia Mono", monospace; font-
 table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
 th { text-align: left; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--bone-60); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--border); }
 td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+td:nth-child(1), td:nth-child(4), td:nth-child(5), td:nth-child(6) { white-space: nowrap; }
 tr.revoked td { color: var(--bone-35); }
 td.actions { white-space: nowrap; text-align: right; }
 td.actions .btn { margin-left: 4px; }
