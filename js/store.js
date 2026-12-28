@@ -4,7 +4,7 @@
 //
 // Record: { id, name, email, issued, expires, features, key, note, status, created, updated }
 // status: "active" or "revoked" (revoked is a note for your records: an offline key keeps
-// working in the app until the licence server exists).
+// working in the app until its last day; there is no online licence server for now).
 
 export const FILE = "licences.json";
 const API = "https://api.github.com";

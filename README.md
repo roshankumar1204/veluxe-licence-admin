@@ -29,7 +29,8 @@ The page is static, so it holds no secrets and is safe to host publicly:
    Revoke.
 
    "Revoked" only marks the key in your list. Keys work offline until their last day, so
-   blocking a key needs the licence server, which is not built yet.
+   blocking a key early needs an online licence server, which is paused for now.
+   To limit a licence, give it a short last day and renew it.
 5. Use **Check a key** to test whether a key a customer sends is genuine, and whose it is.
 
 ## Connect the private list (once per device)
