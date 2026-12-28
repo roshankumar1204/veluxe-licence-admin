@@ -345,7 +345,7 @@ function startRenew(record) {
   resetForm(true);
   if (record.expires && record.expires >= today()) {
     const st = standing(record.expires, today());
-    say($("create-msg"), `The old key still works ${st.daysLeft} more days (until ${record.expires}); add them to the new period if you wish.`);
+    say($("create-msg"), `The old key still works until ${record.expires} (${st.daysLeft} ${st.daysLeft === 1 ? "day" : "days"}, today included); add them to the new period if you wish.`);
   }
   $("result").hidden = true;
   $("f-name").focus();
@@ -424,7 +424,7 @@ $("check").addEventListener("click", async () => {
   head.textContent =
     st.state === "expired"
       ? "Genuine key, but its last day has passed."
-      : `Genuine key. ${st.daysLeft === null ? "It has no end date." : `It works ${st.daysLeft} more days.`}`;
+      : `Genuine key. ${st.daysLeft === null ? "It has no end date." : st.daysLeft === 1 ? "Today is its last day." : `It works ${st.daysLeft} more days, today included.`}`;
   const dl = document.createElement("dl");
   const pair = (k, v) => {
     const dt = document.createElement("dt");
