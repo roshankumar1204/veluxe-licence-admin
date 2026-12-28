@@ -1,0 +1,9 @@
+{
+  "name": "veluxe-licence-admin",
+  "private": true,
+  "type": "module",
+  "description": "Static page to make and track VELUXE Light Engine licence keys.",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

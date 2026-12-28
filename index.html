@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+  <title>VELUXE – Licence Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="wordmark">VELUXE</span><span class="sub">Licence Admin</span></div>
+    <div class="chips">
+      <span id="chip-key" class="chip">Private key: not loaded</span>
+      <span id="chip-sync" class="chip">GitHub: not connected</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="new" role="tab">New licence</button>
+    <button class="tab" data-tab="list" role="tab">Licences <span id="count" class="count">0</span></button>
+    <button class="tab" data-tab="check" role="tab">Check a key</button>
+    <button class="tab" data-tab="settings" role="tab">Settings</button>
+  </nav>
+
+  <main>
+    <!-- New licence -->
+    <section id="tab-new" class="panel">
+      <h2 class="label">Private key</h2>
+      <div class="row">
+        <button id="load-key" class="btn primary" type="button">Load private key file…</button>
+        <button id="lock-key" class="btn" type="button" hidden>Lock</button>
+        <input id="key-file" type="file" accept=".key,.txt,text/plain" hidden>
+        <span id="key-status" class="muted">Pick <code>veluxe-licence-private.key</code>. It stays in this tab's memory: never stored, never uploaded. Reloading the page forgets it.</span>
+      </div>
+
+      <h2 class="label">Customer</h2>
+      <div class="grid">
+        <label>Licence id<input id="f-id" autocomplete="off"></label>
+        <label>Name (person or company)<input id="f-name" autocomplete="off" placeholder="Studio Nord"></label>
+        <label>E-mail<input id="f-email" type="email" autocomplete="off" placeholder="lights@studionord.com"></label>
+        <label>Note (only in your list)<input id="f-note" autocomplete="off" placeholder="Invoice 0042, 3 PCs"></label>
+      </div>
+
+      <h2 class="label">Validity</h2>
+      <div class="row wrap">
+        <label class="inline">Valid for<input id="f-months" type="number" min="1" max="120" step="1" value="12"> months</label>
+        <span class="quick" id="quick-months">
+          <button type="button" class="pill" data-months="1">1</button>
+          <button type="button" class="pill" data-months="3">3</button>
+          <button type="button" class="pill" data-months="6">6</button>
+          <button type="button" class="pill" data-months="12">12</button>
+          <button type="button" class="pill" data-months="24">24</button>
+        </span>
+        <label class="inline">Issued<input id="f-issued" type="date"></label>
+        <label class="inline">Last day it works<input id="f-expires" type="date"></label>
+      </div>
+
+      <h2 class="label">Features</h2>
+      <div class="row wrap" id="features">
+        <label class="check"><input type="checkbox" id="feat-all" checked> Everything</label>
+      </div>
+
+      <div class="row">
+        <button id="create" class="btn primary" type="button" disabled>Create key</button>
+        <span id="create-msg" class="muted"></span>
+      </div>
+
+      <div id="result" class="result" hidden>
+        <h2 class="label">New key</h2>
+        <textarea id="result-key" readonly rows="4"></textarea>
+        <div class="row">
+          <button id="copy-key" class="btn" type="button">Copy key</button>
+          <a id="mail-key" class="btn" href="#">E-mail to customer</a>
+          <span id="result-msg" class="muted"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Licences -->
+    <section id="tab-list" class="panel" hidden>
+      <div class="row wrap">
+        <input id="search" class="grow" placeholder="Search name, e-mail, id or note">
+        <button id="export-csv" class="btn" type="button">Export CSV</button>
+        <button id="export-json" class="btn" type="button">Backup (JSON)</button>
+        <button id="import-json" class="btn" type="button">Import backup…</button>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="list-empty" class="muted">No licences yet. Make one under “New licence”.</p>
+      <div class="table-wrap">
+        <table id="table" hidden>
+          <thead><tr><th>Id</th><th>Name</th><th>E-mail</th><th>Issued</th><th>Last day</th><th>Status</th><th>Note</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="muted small">“Revoked” is a mark in your list only: a key works offline in the app until its last day. Blocking keys and seeing who is using the app (trials, last seen) comes with the licence server.</p>
+    </section>
+
+    <!-- Check a key -->
+    <section id="tab-check" class="panel" hidden>
+      <h2 class="label">Paste a key</h2>
+      <textarea id="check-input" rows="4" placeholder="VLX1-…"></textarea>
+      <div class="row"><button id="check" class="btn primary" type="button">Check</button></div>
+      <div id="check-result" class="result" hidden></div>
+    </section>
+
+    <!-- Settings -->
+    <section id="tab-settings" class="panel" hidden>
+      <h2 class="label">GitHub sync (customer list)</h2>
+      <p class="muted">The list is kept in this browser. Connect a <strong>private</strong> repository to keep it on GitHub too, the same on every device.</p>
+      <div class="grid">
+        <label>Private repository<input id="s-repo" autocomplete="off" placeholder="owner/veluxe-licences"></label>
+        <label>Token<input id="s-token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+      </div>
+      <div class="row wrap">
+        <label class="check"><input type="checkbox" id="s-remember"> Remember the token on this device</label>
+        <button id="s-connect" class="btn primary" type="button">Connect and sync</button>
+        <button id="s-forget" class="btn" type="button">Forget token</button>
+        <span id="s-msg" class="muted"></span>
+      </div>
+      <details class="help">
+        <summary>How to make the token (once)</summary>
+        <ol>
+          <li>GitHub → your picture → <strong>Settings</strong> → <strong>Developer settings</strong> → <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>.</li>
+          <li>Name: “VELUXE licence admin”. Expiration: 90 days (make a new one when it ends).</li>
+          <li>Repository access: <strong>Only select repositories</strong> → your private licences repository.</li>
+          <li>Permissions → Repository permissions → <strong>Contents: Read and write</strong>. Nothing else.</li>
+          <li>Generate, copy it, paste it above. GitHub shows it only once.</li>
+        </ol>
+        <p>The token can only touch that one repository. Tick “Remember” only on your own PC.</p>
+      </details>
+
+      <h2 class="label">This browser</h2>
+      <div class="row wrap">
+        <button id="s-clear" class="btn danger" type="button">Remove the list from this browser</button>
+        <span class="muted small">GitHub keeps its copy. Use on a shared PC when you are done.</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot muted small">
+    Keys are signed in this browser with your private key and checked against the app's public key. Nothing is sent anywhere except the list to your own GitHub repository.
+  </footer>
+</body>
+</html>
